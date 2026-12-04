@@ -1,10 +1,12 @@
 package com.techlab.api.service;
 
 import com.techlab.api.exception.DatoInvalidoException;
+import com.techlab.api.exception.OperacionNoPermitidaException;
 import com.techlab.api.exception.RecursoDuplicadoException;
 import com.techlab.api.exception.RecursoNoEncontradoException;
 import com.techlab.api.model.Categoria;
 import com.techlab.api.model.Producto;
+import com.techlab.api.repository.LineaPedidoRepository;
 import com.techlab.api.repository.ProductoRepository;
 import org.springframework.stereotype.Service;
 
@@ -19,11 +21,16 @@ public class ProductoService {
 
 	private final ProductoRepository productoRepository;
 	private final CategoriaService categoriaService;
+	private final LineaPedidoRepository lineaPedidoRepository;
 
-	// Inyección por constructor: Spring pasa el repositorio y el service de categorías
-	public ProductoService(ProductoRepository productoRepository, CategoriaService categoriaService) {
+	// Inyección por constructor: Spring pasa los repositorios y el service de categorías.
+	// Se usa LineaPedidoRepository (y no PedidoService) para no crear una dependencia circular,
+	// porque PedidoService ya usa ProductoService.
+	public ProductoService(ProductoRepository productoRepository, CategoriaService categoriaService,
+			LineaPedidoRepository lineaPedidoRepository) {
 		this.productoRepository = productoRepository;
 		this.categoriaService = categoriaService;
+		this.lineaPedidoRepository = lineaPedidoRepository;
 	}
 
 	public List<Producto> listar() {
@@ -75,8 +82,10 @@ public class ProductoService {
 
 	public void eliminar(Long id) {
 		Producto existente = obtenerPorId(id); // Si no existe, lanza 404
-		// TODO: cuando existan pedidos, no permitir borrar un producto que está en un pedido
-		// (lanzar OperacionNoPermitidaException -> 409).
+		// No se puede borrar un producto que figura en algún pedido -> 409
+		if (lineaPedidoRepository.existsByProductoId(id)) {
+			throw new OperacionNoPermitidaException("No se puede eliminar el producto porque figura en pedidos");
+		}
 		productoRepository.delete(existente);
 	}
 

@@ -218,3 +218,138 @@ DELETE {{baseUrl}}/api/productos/{{crearProducto.response.body.id}}
 
 ### Eliminar la categoría de prueba (ya sin productos) -> 204 No Content
 DELETE {{baseUrl}}/api/categorias/{{categoriaPruebas.response.body.id}}
+
+########################################
+# Carrito y pedidos
+########################################
+# El carrito vive en el frontend; acá solo se manda la lista de { productoId, cantidad }.
+# Ojo: los pedidos no se pueden borrar desde la API, así que esta sección deja datos en la base
+# (la categoría y los productos quedan, porque figuran en un pedido). Para volver a correrla,
+# hay que vaciar las tablas por SQL.
+
+### Crear una categoría propia para las pruebas del carrito -> 201
+# @name categoriaCarrito
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{
+  "nombre": "Kiosco",
+  "descripcion": "Categoría para probar el carrito"
+}
+
+### Crear el producto "Alfajor triple" (precio 900, stock 10) -> 201
+# @name alfajor
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Alfajor triple",
+  "precio": 900,
+  "stock": 10,
+  "categoria": { "id": {{categoriaCarrito.response.body.id}} }
+}
+
+### Crear el producto "Gaseosa cola 2L" (precio 2500, stock 5) -> 201
+# @name gaseosa
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Gaseosa cola 2L",
+  "precio": 2500,
+  "stock": 5,
+  "categoria": { "id": {{categoriaCarrito.response.body.id}} }
+}
+
+### Resumen del carrito (2 alfajores + 1 gaseosa = 4300) -> 200. No descuenta stock
+POST {{baseUrl}}/api/carrito/resumen
+Content-Type: application/json
+
+{
+  "items": [
+    { "productoId": {{alfajor.response.body.id}}, "cantidad": 2 },
+    { "productoId": {{gaseosa.response.body.id}}, "cantidad": 1 }
+  ]
+}
+
+### Resumen con un producto repetido (2 + 3 alfajores = una línea de 5) -> 200
+POST {{baseUrl}}/api/carrito/resumen
+Content-Type: application/json
+
+{
+  "items": [
+    { "productoId": {{alfajor.response.body.id}}, "cantidad": 2 },
+    { "productoId": {{gaseosa.response.body.id}}, "cantidad": 1 },
+    { "productoId": {{alfajor.response.body.id}}, "cantidad": 3 }
+  ]
+}
+
+### Confirmar pedido (3 alfajores + 2 gaseosas = 7700) -> 201 Created (con header Location)
+# @name pedido
+POST {{baseUrl}}/api/pedidos
+Content-Type: application/json
+
+{
+  "items": [
+    { "productoId": {{alfajor.response.body.id}}, "cantidad": 3 },
+    { "productoId": {{gaseosa.response.body.id}}, "cantidad": 2 }
+  ]
+}
+
+### Verificar que bajó el stock del alfajor (10 -> 7) -> 200
+GET {{baseUrl}}/api/productos/{{alfajor.response.body.id}}
+
+### Listar pedidos -> 200
+GET {{baseUrl}}/api/pedidos
+
+### Obtener el pedido confirmado -> 200
+GET {{baseUrl}}/api/pedidos/{{pedido.response.body.id}}
+
+### Pedido inexistente -> 404
+GET {{baseUrl}}/api/pedidos/999999
+
+### Carrito vacío -> 400
+POST {{baseUrl}}/api/pedidos
+Content-Type: application/json
+
+{
+  "items": []
+}
+
+### Cantidad 0 -> 400
+POST {{baseUrl}}/api/pedidos
+Content-Type: application/json
+
+{
+  "items": [
+    { "productoId": {{alfajor.response.body.id}}, "cantidad": 0 }
+  ]
+}
+
+### Producto inexistente -> 404
+POST {{baseUrl}}/api/pedidos
+Content-Type: application/json
+
+{
+  "items": [
+    { "productoId": 999999, "cantidad": 1 }
+  ]
+}
+
+### Stock insuficiente (quedan 3 gaseosas y se piden 10) -> 400
+# El alfajor sí tiene stock, pero como falla la gaseosa no se descuenta nada.
+POST {{baseUrl}}/api/pedidos
+Content-Type: application/json
+
+{
+  "items": [
+    { "productoId": {{alfajor.response.body.id}}, "cantidad": 2 },
+    { "productoId": {{gaseosa.response.body.id}}, "cantidad": 10 }
+  ]
+}
+
+### Verificar que el stock del alfajor NO cambió (sigue en 7) -> 200
+GET {{baseUrl}}/api/productos/{{alfajor.response.body.id}}
+
+### Borrar un producto que figura en un pedido -> 409
+DELETE {{baseUrl}}/api/productos/{{alfajor.response.body.id}}
