@@ -2,6 +2,9 @@ package com.techlab.api.controller;
 
 import com.techlab.api.model.Producto;
 import com.techlab.api.service.ProductoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,6 +27,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/productos")
+@Tag(name = "Productos", description = "Catálogo: alta, consulta, búsqueda, edición y baja de productos")
 public class ProductoController {
 
 	private final ProductoService productoService;
@@ -36,6 +40,10 @@ public class ProductoController {
 	// GET /api/productos?nombre=texto   -> búsqueda por nombre
 	// GET /api/productos?categoriaId=1  -> productos de una categoría (404 si la categoría no existe)
 	// Los dos parámetros son opcionales. Si vienen los dos, se usa el nombre.
+	@Operation(summary = "Listar productos, con filtro opcional por nombre o por categoría")
+	@ApiResponse(responseCode = "200", description = "Lista de productos (vacía si no hay)")
+	@ApiResponse(responseCode = "400", description = "El categoriaId no es un número")
+	@ApiResponse(responseCode = "404", description = "No existe la categoría indicada en categoriaId")
 	@GetMapping
 	public ResponseEntity<List<Producto>> listar(@RequestParam(required = false) String nombre,
 			@RequestParam(required = false) Long categoriaId) {
@@ -49,6 +57,10 @@ public class ProductoController {
 	}
 
 	// GET /api/productos/{id} -> 200 con el producto, o 404 si no existe
+	@Operation(summary = "Obtener un producto por id")
+	@ApiResponse(responseCode = "200", description = "El producto pedido")
+	@ApiResponse(responseCode = "400", description = "El id no es un número")
+	@ApiResponse(responseCode = "404", description = "No existe un producto con ese id")
 	@GetMapping("/{id}")
 	public ResponseEntity<Producto> obtenerPorId(@PathVariable Long id) {
 		return ResponseEntity.ok(productoService.obtenerPorId(id));
@@ -56,6 +68,11 @@ public class ProductoController {
 
 	// POST /api/productos -> 201 Created con el producto creado.
 	// @Valid aplica las validaciones de la entidad (@NotBlank, @Positive, etc.); si fallan, responde 400.
+	@Operation(summary = "Crear un producto (la categoría se indica como { \"id\": 1 })")
+	@ApiResponse(responseCode = "201", description = "Producto creado (header Location con su URL)")
+	@ApiResponse(responseCode = "400", description = "Datos inválidos, categoría sin id o JSON mal escrito")
+	@ApiResponse(responseCode = "404", description = "No existe la categoría indicada")
+	@ApiResponse(responseCode = "409", description = "Ya existe un producto con ese nombre")
 	@PostMapping
 	public ResponseEntity<Producto> crear(@Valid @RequestBody Producto producto) {
 		Producto creado = productoService.crear(producto);
@@ -68,12 +85,22 @@ public class ProductoController {
 	}
 
 	// PUT /api/productos/{id} -> 200 con el producto actualizado
+	@Operation(summary = "Actualizar un producto")
+	@ApiResponse(responseCode = "200", description = "Producto actualizado")
+	@ApiResponse(responseCode = "400", description = "Datos inválidos, categoría sin id, JSON mal escrito o id que no es un número")
+	@ApiResponse(responseCode = "404", description = "No existe el producto o la categoría indicada")
+	@ApiResponse(responseCode = "409", description = "Ya existe otro producto con ese nombre")
 	@PutMapping("/{id}")
 	public ResponseEntity<Producto> actualizar(@PathVariable Long id, @Valid @RequestBody Producto datos) {
 		return ResponseEntity.ok(productoService.actualizar(id, datos));
 	}
 
 	// DELETE /api/productos/{id} -> 204 No Content
+	@Operation(summary = "Eliminar un producto")
+	@ApiResponse(responseCode = "204", description = "Producto eliminado")
+	@ApiResponse(responseCode = "400", description = "El id no es un número")
+	@ApiResponse(responseCode = "404", description = "No existe un producto con ese id")
+	@ApiResponse(responseCode = "409", description = "El producto figura en pedidos")
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> eliminar(@PathVariable Long id) {
 		productoService.eliminar(id);
