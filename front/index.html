@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechLab Market | Tienda</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- "defer": los scripts se ejecutan cuando la página ya está armada, en este orden -->
+  <script src="js/api.js" defer></script>
+  <script src="js/comun.js" defer></script>
+  <script src="js/carrito.js" defer></script>
+  <script src="js/tienda.js" defer></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor encabezado-contenido">
+      <a class="marca" href="index.html">TechLab Market</a>
+      <nav class="navegacion" aria-label="Navegación principal">
+        <a href="index.html" class="activo" aria-current="page">Tienda</a>
+        <a href="admin.html">Administración</a>
+        <a href="#carrito" class="carrito-icono" aria-label="Ir al carrito">
+          🛒 Carrito <span id="contador-carrito" class="contador">0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Aviso de error o de éxito (lo maneja comun.js) -->
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden>
+    <span class="aviso-texto"></span>
+    <button type="button" class="aviso-cerrar" aria-label="Cerrar aviso">×</button>
+  </div>
+
+  <main class="contenedor tienda">
+    <section class="catalogo" aria-labelledby="titulo-catalogo">
+      <h1 id="titulo-catalogo">Catálogo</h1>
+
+      <form id="form-filtros" class="filtros" role="search">
+        <div class="campo campo-buscar">
+          <label for="buscar">Buscar por nombre</label>
+          <input type="search" id="buscar" placeholder="Ej.: yerba">
+        </div>
+        <div class="campo campo-categoria">
+          <label for="filtro-categoria">Categoría</label>
+          <select id="filtro-categoria">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <button type="submit" class="boton boton-primario">Buscar</button>
+        <button type="button" id="limpiar-filtros" class="boton boton-secundario">Limpiar</button>
+      </form>
+
+      <p id="mensaje-catalogo" class="mensaje-vacio" hidden></p>
+      <div id="grilla-productos" class="grilla"></div>
+    </section>
+
+    <aside id="carrito" class="panel carrito" aria-labelledby="titulo-carrito">
+      <h2 id="titulo-carrito">Tu carrito</h2>
+      <p id="carrito-vacio" class="mensaje-vacio">Tu carrito está vacío</p>
+      <p id="carrito-error" class="carrito-error" hidden></p>
+      <ul id="lineas-carrito" class="lineas-carrito"></ul>
+
+      <div id="carrito-pie" class="carrito-pie" hidden>
+        <p class="carrito-unidades">Unidades <span id="carrito-unidades">—</span></p>
+        <p class="carrito-total">Total <strong id="carrito-total">—</strong></p>
+        <div class="carrito-acciones">
+          <button type="button" id="vaciar-carrito" class="boton boton-secundario">Vaciar carrito</button>
+          <button type="button" id="confirmar-compra" class="boton boton-primario">Confirmar compra</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

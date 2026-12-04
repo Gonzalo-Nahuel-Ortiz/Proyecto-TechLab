@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechLab Market | Administración</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- "defer": los scripts se ejecutan cuando la página ya está armada, en este orden -->
+  <script src="js/api.js" defer></script>
+  <script src="js/comun.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor encabezado-contenido">
+      <a class="marca" href="index.html">TechLab Market</a>
+      <nav class="navegacion" aria-label="Navegación principal">
+        <a href="index.html">Tienda</a>
+        <a href="admin.html" class="activo" aria-current="page">Administración</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Aviso de error o de éxito (lo maneja comun.js) -->
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden>
+    <span class="aviso-texto"></span>
+    <button type="button" class="aviso-cerrar" aria-label="Cerrar aviso">×</button>
+  </div>
+
+  <main class="contenedor admin">
+    <h1>Administración</h1>
+    <nav class="subnav" aria-label="Secciones">
+      <a href="#seccion-categorias">Categorías</a>
+      <a href="#seccion-productos">Productos</a>
+      <a href="#seccion-pedidos">Pedidos</a>
+    </nav>
+
+    <!-- Categorías -->
+    <section id="seccion-categorias" class="panel" aria-labelledby="titulo-categorias">
+      <h2 id="titulo-categorias">Categorías</h2>
+      <div class="admin-columnas">
+        <!-- novalidate: las validaciones las hace la API y sus mensajes se muestran debajo de cada campo -->
+        <form id="form-categoria" class="formulario" novalidate>
+          <h3 id="titulo-form-categoria">Nueva categoría</h3>
+          <div class="campo">
+            <label for="categoria-nombre">Nombre</label>
+            <input type="text" id="categoria-nombre" name="nombre" maxlength="50">
+            <small class="error-campo" data-error="nombre"></small>
+          </div>
+          <div class="campo">
+            <label for="categoria-descripcion">Descripción (opcional)</label>
+            <textarea id="categoria-descripcion" name="descripcion" rows="3" maxlength="255"></textarea>
+            <small class="error-campo" data-error="descripcion"></small>
+          </div>
+          <div class="formulario-acciones">
+            <button type="submit" class="boton boton-primario">Guardar</button>
+            <button type="button" id="cancelar-categoria" class="boton boton-secundario" hidden>Cancelar</button>
+          </div>
+        </form>
+
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="tabla-categorias"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Productos -->
+    <section id="seccion-productos" class="panel" aria-labelledby="titulo-productos">
+      <h2 id="titulo-productos">Productos</h2>
+      <div class="admin-columnas">
+        <form id="form-producto" class="formulario" novalidate>
+          <h3 id="titulo-form-producto">Nuevo producto</h3>
+          <div class="campo">
+            <label for="producto-nombre">Nombre</label>
+            <input type="text" id="producto-nombre" name="nombre" maxlength="100">
+            <small class="error-campo" data-error="nombre"></small>
+          </div>
+          <div class="campo">
+            <label for="producto-descripcion">Descripción (opcional)</label>
+            <textarea id="producto-descripcion" name="descripcion" rows="3" maxlength="500"></textarea>
+            <small class="error-campo" data-error="descripcion"></small>
+          </div>
+          <div class="campos-en-linea">
+            <div class="campo">
+              <label for="producto-precio">Precio</label>
+              <input type="number" id="producto-precio" name="precio" step="0.01" inputmode="decimal">
+              <small class="error-campo" data-error="precio"></small>
+            </div>
+            <div class="campo">
+              <label for="producto-stock">Stock</label>
+              <input type="number" id="producto-stock" name="stock" step="1" inputmode="numeric">
+              <small class="error-campo" data-error="stock"></small>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="producto-imagen">URL de la imagen (opcional)</label>
+            <input type="url" id="producto-imagen" name="imagenUrl" maxlength="500" placeholder="https://...">
+            <small class="error-campo" data-error="imagenUrl"></small>
+          </div>
+          <div class="campo">
+            <label for="producto-categoria">Categoría</label>
+            <select id="producto-categoria" name="categoria"></select>
+            <small class="error-campo" data-error="categoria"></small>
+          </div>
+          <div class="formulario-acciones">
+            <button type="submit" class="boton boton-primario">Guardar</button>
+            <button type="button" id="cancelar-producto" class="boton boton-secundario" hidden>Cancelar</button>
+          </div>
+        </form>
+
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Imagen</th><th>Nombre</th><th>Categoría</th>
+                <th class="numero">Precio</th><th class="numero">Stock</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-productos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pedidos (solo lectura) -->
+    <section id="seccion-pedidos" class="panel" aria-labelledby="titulo-pedidos">
+      <h2 id="titulo-pedidos">Pedidos</h2>
+      <p class="ayuda">Tocá un pedido para ver su detalle.</p>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr><th>N.º</th><th>Fecha</th><th class="numero">Unidades</th><th class="numero">Total</th><th></th></tr>
+          </thead>
+          <tbody id="tabla-pedidos"></tbody>
+        </table>
+      </div>
+
+      <div id="detalle-pedido" class="detalle-pedido" hidden>
+        <h3 id="detalle-titulo"></h3>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Producto</th><th class="numero">Cantidad</th>
+                <th class="numero">Precio unitario</th><th class="numero">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="detalle-lineas"></tbody>
+            <tfoot>
+              <tr><th colspan="3" class="numero">Total</th><td id="detalle-total" class="numero total"></td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,667 @@
+/* Estilos comunes de la tienda y de la administración */
+
+/* ---------- Variables (colores y medidas) ---------- */
+:root {
+  --color-primario: #0f766e;
+  --color-primario-oscuro: #134e4a;
+  --color-primario-suave: #ccfbf1;
+  --color-fondo: #f4f6f8;
+  --color-superficie: #ffffff;
+  --color-texto: #1f2933;
+  --color-texto-suave: #5f6b7a;
+  --color-borde: #d9e2ec;
+  --color-error: #b42318;
+  --color-error-fondo: #fef3f2;
+  --color-exito: #067647;
+  --color-exito-fondo: #ecfdf3;
+  --color-sin-imagen: #e4e7eb;
+  --radio: 10px;
+  --sombra: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+/* Que el atributo hidden oculte siempre, aunque la clase tenga otro display */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+  margin: 0 0 0.75rem;
+}
+
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+
+.contenedor {
+  width: min(1200px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+main {
+  padding-block: 1.5rem 3rem;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 2px;
+}
+
+/* ---------- Encabezado y navegación ---------- */
+.encabezado {
+  background: var(--color-primario-oscuro);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.encabezado-contenido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding-block: 0.75rem;
+}
+
+.marca {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.navegacion a {
+  color: #fff;
+  text-decoration: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+}
+
+.navegacion a:hover,
+.navegacion a.activo {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.carrito-icono {
+  font-weight: 600;
+}
+
+.contador {
+  display: inline-block;
+  min-width: 1.6rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-primario-oscuro);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ---------- Avisos ---------- */
+.aviso {
+  position: fixed;
+  top: 4.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 100% - 2rem);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  z-index: 20;
+}
+
+.aviso-error {
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+}
+
+.aviso-exito {
+  background: var(--color-exito-fondo);
+  color: var(--color-exito);
+}
+
+.aviso-texto {
+  flex: 1;
+  font-weight: 500;
+}
+
+.aviso-cerrar {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.boton-primario {
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.boton-primario:hover:not(:disabled) {
+  background: var(--color-primario-oscuro);
+}
+
+.boton-secundario {
+  background: #fff;
+  color: var(--color-texto);
+  border-color: var(--color-borde);
+}
+
+.boton-secundario:hover:not(:disabled) {
+  background: var(--color-fondo);
+}
+
+.boton-peligro {
+  background: #fff;
+  color: var(--color-error);
+  border-color: #f3b4ae;
+}
+
+.boton-peligro:hover:not(:disabled) {
+  background: var(--color-error-fondo);
+}
+
+.boton-chico {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.875rem;
+}
+
+/* Botón que se ve como un enlace */
+.boton-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-primario);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Paneles y formularios ---------- */
+.panel {
+  background: var(--color-superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1.25rem;
+}
+
+.formulario {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campos-en-linea {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.invalido {
+  border-color: var(--color-error);
+  background: var(--color-error-fondo);
+}
+
+.error-campo {
+  color: var(--color-error);
+  font-size: 0.85rem;
+}
+
+.error-campo:empty {
+  display: none;
+}
+
+.formulario-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mensaje-vacio,
+.ayuda {
+  color: var(--color-texto-suave);
+}
+
+/* ---------- Tienda ---------- */
+.tienda {
+  display: grid;
+  /* minmax(0, 1fr): la columna no se estira más que la pantalla por un contenido ancho */
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto auto;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Grilla de tarjetas: tantas columnas como entren, de al menos 210px */
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.tarjeta-imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-sin-imagen); /* Gris mientras la imagen carga */
+}
+
+/* Cuadro gris cuando el producto no tiene imagen o la URL falla */
+.sin-imagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-sin-imagen);
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.tarjeta-cuerpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.35rem;
+  padding: 0.9rem;
+}
+
+.tarjeta-cuerpo h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.tarjeta-cuerpo .boton {
+  margin-top: auto;
+}
+
+.etiqueta {
+  align-self: flex-start;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-primario-suave);
+  color: var(--color-primario-oscuro);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.descripcion {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+}
+
+.precio {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.stock {
+  margin: 0 0 0.5rem;
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.stock-agotado {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* ---------- Carrito ---------- */
+.carrito {
+  position: sticky;
+  top: 5rem;
+}
+
+.lineas-carrito {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linea-carrito {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.linea-inexistente {
+  padding: 0.6rem;
+  border-radius: 8px;
+  background: var(--color-error-fondo);
+}
+
+.linea-info {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+}
+
+.linea-nombre {
+  font-weight: 600;
+}
+
+.linea-precio {
+  color: var(--color-texto-suave);
+  font-size: 0.85rem;
+}
+
+.linea-aviso {
+  color: var(--color-error);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.linea-controles {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.linea-cantidad {
+  min-width: 2ch;
+  font-weight: 600;
+  text-align: center;
+}
+
+.linea-subtotal {
+  align-self: center;
+  font-weight: 600;
+  text-align: right;
+}
+
+.linea-quitar {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.linea-carrito .boton-link {
+  color: var(--color-error);
+}
+
+.carrito-error {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+  font-size: 0.9rem;
+}
+
+.carrito-pie {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.carrito-unidades,
+.carrito-total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.carrito-unidades {
+  color: var(--color-texto-suave);
+}
+
+.carrito-total {
+  font-size: 1.2rem;
+}
+
+.carrito-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.carrito-acciones .boton {
+  flex: 1;
+}
+
+/* ---------- Administración ---------- */
+.admin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.admin h1 {
+  margin: 0;
+}
+
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.subnav a {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-primario-oscuro);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.subnav a:hover {
+  background: var(--color-primario-suave);
+}
+
+/* Formulario a la izquierda y tabla a la derecha */
+.admin-columnas {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* En pantallas chicas la tabla se desplaza de costado en vez de romper el diseño */
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--color-borde);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabla thead th {
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.tabla tbody tr:hover {
+  background: #f8fafc;
+}
+
+.tabla .numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla tfoot th,
+.tabla tfoot td {
+  border-bottom: none;
+  font-size: 1.05rem;
+}
+
+.total {
+  font-weight: 700;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.imagen-mini {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--color-sin-imagen);
+}
+
+.imagen-mini.sin-imagen {
+  font-size: 0.6rem;
+  line-height: 1.1;
+}
+
+.fila-clic {
+  cursor: pointer;
+}
+
+.tabla tbody tr.fila-seleccionada {
+  background: var(--color-primario-suave);
+}
+
+.detalle-pedido {
+  margin-top: 1.5rem;
+}
+
+/* ---------- Tablets y celulares ---------- */
+@media (max-width: 900px) {
+  .tienda,
+  .admin-columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carrito {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  h1 { font-size: 1.5rem; }
+
+  .encabezado-contenido {
+    justify-content: center;
+  }
+
+  .filtros {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .campo-buscar,
+  .campo-categoria {
+    grid-column: 1 / -1;
+  }
+
+  .grilla {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .aviso {
+    top: 6.5rem;
+  }
+}
