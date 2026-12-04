@@ -1,3 +1,7 @@
+> **Nota:** este proyecto está migrando a una API REST con Spring Boot + MySQL (Proyecto Final Integrador).
+> La versión de consola descripta abajo quedó guardada en el tag `pre-entrega`
+> (`git checkout pre-entrega` para verla).
+
 # Sistema de Gestión - TechLab (Preentrega)
 
 Aplicación de consola en Java para registrar, listar, buscar, actualizar y eliminar productos, y crear pedidos con varios productos.
