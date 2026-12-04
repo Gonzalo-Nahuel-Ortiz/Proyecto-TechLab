@@ -46,6 +46,12 @@ public class GlobalExceptionHandler {
 		return responder(HttpStatus.BAD_REQUEST, ex.getMessage());
 	}
 
+	// 400: un dato pasó las anotaciones de validación pero igual es inválido (por ejemplo, categoría sin id)
+	@ExceptionHandler(DatoInvalidoException.class)
+	public ResponseEntity<ErrorResponse> manejarDatoInvalido(DatoInvalidoException ex) {
+		return responder(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
 	// 400: falló un @Valid (por ejemplo, @NotBlank o @Size). Se devuelve qué campo falló y por qué
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ErrorResponse> manejarValidacion(MethodArgumentNotValidException ex) {

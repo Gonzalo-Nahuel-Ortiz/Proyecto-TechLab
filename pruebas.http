@@ -87,3 +87,134 @@ DELETE {{baseUrl}}/api/categorias/{{panaderia.response.body.id}}
 
 ### Volver a obtener la categoría eliminada -> 404
 GET {{baseUrl}}/api/categorias/{{crear.response.body.id}}
+
+########################################
+# Productos
+########################################
+
+### Crear una categoría propia para las pruebas de productos -> 201
+# @name categoriaPruebas
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{
+  "nombre": "Almacén",
+  "descripcion": "Categoría para probar productos"
+}
+
+### Crear un producto -> 201 Created (con header Location)
+# El cliente manda solo el id de la categoría
+# @name crearProducto
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Yerba mate 1kg",
+  "descripcion": "Yerba mate con palo",
+  "precio": 3500.50,
+  "stock": 20,
+  "imagenUrl": "https://ejemplo.com/img/yerba.jpg",
+  "categoria": { "id": {{categoriaPruebas.response.body.id}} }
+}
+
+### Listar todos los productos -> 200
+GET {{baseUrl}}/api/productos
+
+### Obtener el producto creado -> 200 (incluye su categoría completa)
+GET {{baseUrl}}/api/productos/{{crearProducto.response.body.id}}
+
+### Buscar por nombre (contiene "yerba", sin distinguir mayúsculas) -> 200
+GET {{baseUrl}}/api/productos?nombre=yerba
+
+### Filtrar por categoría -> 200
+GET {{baseUrl}}/api/productos?categoriaId={{categoriaPruebas.response.body.id}}
+
+### Actualizar el producto creado -> 200
+PUT {{baseUrl}}/api/productos/{{crearProducto.response.body.id}}
+Content-Type: application/json
+
+{
+  "nombre": "Yerba mate 500g",
+  "descripcion": "Yerba mate suave",
+  "precio": 1900,
+  "stock": 35,
+  "imagenUrl": "https://ejemplo.com/img/yerba-500.jpg",
+  "categoria": { "id": {{categoriaPruebas.response.body.id}} }
+}
+
+### Nombre repetido (sin distinguir mayúsculas) -> 409
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "YERBA MATE 500G",
+  "precio": 1000,
+  "stock": 5,
+  "categoria": { "id": {{categoriaPruebas.response.body.id}} }
+}
+
+### Precio 0 -> 400 (el precio tiene que ser mayor a 0)
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto gratis",
+  "precio": 0,
+  "stock": 5,
+  "categoria": { "id": {{categoriaPruebas.response.body.id}} }
+}
+
+### Stock negativo -> 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto con stock negativo",
+  "precio": 100,
+  "stock": -1,
+  "categoria": { "id": {{categoriaPruebas.response.body.id}} }
+}
+
+### Sin categoría -> 400
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto sin categoría",
+  "precio": 100,
+  "stock": 5
+}
+
+### Categoría sin id -> 400 (pasa el @NotNull, pero no se puede buscar sin id)
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto con categoría sin id",
+  "precio": 100,
+  "stock": 5,
+  "categoria": {}
+}
+
+### Categoría inexistente -> 404
+POST {{baseUrl}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto huérfano",
+  "precio": 100,
+  "stock": 5,
+  "categoria": { "id": 999999 }
+}
+
+### Producto inexistente -> 404
+GET {{baseUrl}}/api/productos/999999
+
+### Borrar la categoría que tiene productos -> 409
+DELETE {{baseUrl}}/api/categorias/{{categoriaPruebas.response.body.id}}
+
+### Eliminar el producto -> 204 No Content
+DELETE {{baseUrl}}/api/productos/{{crearProducto.response.body.id}}
+
+### Eliminar la categoría de prueba (ya sin productos) -> 204 No Content
+DELETE {{baseUrl}}/api/categorias/{{categoriaPruebas.response.body.id}}

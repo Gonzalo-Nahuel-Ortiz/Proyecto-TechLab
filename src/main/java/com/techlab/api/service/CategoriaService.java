@@ -1,9 +1,11 @@
 package com.techlab.api.service;
 
+import com.techlab.api.exception.OperacionNoPermitidaException;
 import com.techlab.api.exception.RecursoDuplicadoException;
 import com.techlab.api.exception.RecursoNoEncontradoException;
 import com.techlab.api.model.Categoria;
 import com.techlab.api.repository.CategoriaRepository;
+import com.techlab.api.repository.ProductoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,10 +18,14 @@ import java.util.List;
 public class CategoriaService {
 
 	private final CategoriaRepository categoriaRepository;
+	private final ProductoRepository productoRepository;
 
-	// Inyección por constructor: Spring pasa el repositorio automáticamente
-	public CategoriaService(CategoriaRepository categoriaRepository) {
+	// Inyección por constructor: Spring pasa los repositorios automáticamente.
+	// Se usa ProductoRepository (y no ProductoService) para no crear una dependencia circular,
+	// porque ProductoService ya usa CategoriaService.
+	public CategoriaService(CategoriaRepository categoriaRepository, ProductoRepository productoRepository) {
 		this.categoriaRepository = categoriaRepository;
+		this.productoRepository = productoRepository;
 	}
 
 	public List<Categoria> listar() {
@@ -55,8 +61,11 @@ public class CategoriaService {
 
 	public void eliminar(Long id) {
 		Categoria existente = obtenerPorId(id); // Si no existe, lanza 404
-		// TODO: cuando exista Producto, no permitir borrar una categoría con productos
-		// (lanzar OperacionNoPermitidaException -> 409).
+		// No se puede borrar una categoría que todavía tiene productos -> 409
+		if (productoRepository.existsByCategoriaId(id)) {
+			throw new OperacionNoPermitidaException(
+					"No se puede eliminar la categoría porque tiene productos asociados");
+		}
 		categoriaRepository.delete(existente);
 	}
 }
