@@ -1,6 +1,13 @@
-# Pruebas de la API TechLab para la extensión REST Client de VS Code.
-# Hacé clic en "Send Request" arriba de cada petición. Conviene ejecutarlas en orden,
-# porque algunas usan el id de la categoría creada antes (con # @name).
+# Pruebas de la API TechLab para la extensión REST Client de VS Code (50 casos).
+#
+# Cómo usarlo:
+#   1. Levantar la API (.\mvnw.cmd spring-boot:run). Queda en http://localhost:8080.
+#   2. Hacer clic en "Send Request" arriba de cada petición, EN ORDEN de arriba hacia abajo:
+#      algunas usan el id de algo creado antes (las que tienen # @name).
+#   3. En el título de cada petición, después de "->", está el código HTTP esperado.
+#
+# Antes de repetirlo hay que correr sql/limpiar.sql: la sección de pedidos deja datos en la base
+# que no se pueden borrar desde la API, y los nombres repetidos darían 409 en vez de 201.
 
 @baseUrl = http://localhost:8080
 
@@ -225,7 +232,7 @@ DELETE {{baseUrl}}/api/categorias/{{categoriaPruebas.response.body.id}}
 # El carrito vive en el frontend; acá solo se manda la lista de { productoId, cantidad }.
 # Ojo: los pedidos no se pueden borrar desde la API, así que esta sección deja datos en la base
 # (la categoría y los productos quedan, porque figuran en un pedido). Para volver a correrla,
-# hay que vaciar las tablas por SQL.
+# hay que vaciar las tablas con sql/limpiar.sql.
 
 ### Crear una categoría propia para las pruebas del carrito -> 201
 # @name categoriaCarrito
