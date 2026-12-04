@@ -1,0 +1,89 @@
+# Pruebas de la API TechLab para la extensión REST Client de VS Code.
+# Hacé clic en "Send Request" arriba de cada petición. Conviene ejecutarlas en orden,
+# porque algunas usan el id de la categoría creada antes (con # @name).
+
+@baseUrl = http://localhost:8080
+
+########################################
+# Categorías
+########################################
+
+### Listar todas las categorías -> 200 (lista, [] si no hay)
+GET {{baseUrl}}/api/categorias
+
+### Crear una categoría -> 201 Created (con header Location)
+# @name crear
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{
+  "nombre": "Bebidas",
+  "descripcion": "Gaseosas, aguas y jugos"
+}
+
+### Obtener la categoría creada -> 200
+GET {{baseUrl}}/api/categorias/{{crear.response.body.id}}
+
+### Actualizar la categoría creada -> 200
+PUT {{baseUrl}}/api/categorias/{{crear.response.body.id}}
+Content-Type: application/json
+
+{
+  "nombre": "Bebidas y jugos",
+  "descripcion": "Gaseosas, aguas, jugos y licuados"
+}
+
+### Nombre repetido (sin distinguir mayúsculas) -> 409
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{
+  "nombre": "bebidas y jugos"
+}
+
+### Crear "Panaderia" (sin tilde) -> 201
+# @name panaderia
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{
+  "nombre": "Panaderia"
+}
+
+### Crear "Panadería" (con tilde): MySQL la considera igual a "Panaderia" -> 409
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{
+  "nombre": "Panadería"
+}
+
+### Id inexistente -> 404
+GET {{baseUrl}}/api/categorias/999999
+
+### Id con formato inválido -> 400
+GET {{baseUrl}}/api/categorias/abc
+
+### Nombre vacío -> 400 (con el detalle en "errores")
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{
+  "nombre": "   "
+}
+
+### JSON mal escrito (falta cerrar la llave) -> 400
+POST {{baseUrl}}/api/categorias
+Content-Type: application/json
+
+{
+  "nombre": "Lácteos",
+
+### Eliminar la categoría creada -> 204 No Content
+DELETE {{baseUrl}}/api/categorias/{{crear.response.body.id}}
+
+### Eliminar "Panaderia" (limpieza) -> 204 No Content
+DELETE {{baseUrl}}/api/categorias/{{panaderia.response.body.id}}
+
+### Volver a obtener la categoría eliminada -> 404
+GET {{baseUrl}}/api/categorias/{{crear.response.body.id}}
